@@ -499,6 +499,7 @@ module.exports = NodeHelper.create({
       password: config.password || null,
       securityType: config.securityType,
       wifiStandard: null,
+      wifiBands: null,
       isHidden: config.isHidden,
       qrString
     };
@@ -566,9 +567,33 @@ module.exports = NodeHelper.create({
       password: password || null,
       securityType,
       wifiStandard,
+      wifiBands: this.mapWiFiBands(guestNetwork),
       isHidden,
       qrString: this.generateQRString(ssid, password, securityType, isHidden, config.oweQRCompatibility)
     };
+  },
+
+  mapWiFiBands(network) {
+    const values = Array.isArray(network.wlan_bands)
+      ? network.wlan_bands
+      : [network.wlan_band];
+    const enabled = new Set();
+    for (const value of values) {
+      if (typeof value !== "string") return null;
+      const band = value.trim().toLowerCase();
+      if (band === "both") {
+        enabled.add("2g");
+        enabled.add("5g");
+      } else if (["2g", "5g", "6g"].includes(band)) {
+        enabled.add(band);
+      } else {
+        return null;
+      }
+    }
+
+    const labels = { "2g": "2.4 GHz", "5g": "5 GHz", "6g": "6 GHz" };
+    const bands = Object.keys(labels).filter((band) => enabled.has(band)).map((band) => labels[band]);
+    return bands.length ? bands : null;
   },
 
   async mapWiFiStandard(config, network) {

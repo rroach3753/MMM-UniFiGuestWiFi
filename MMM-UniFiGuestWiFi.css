@@ -86,7 +86,8 @@
 .mmm-unifi-guestwifi .ssid-row,
 .mmm-unifi-guestwifi .password-row,
 .mmm-unifi-guestwifi .security-row,
-.mmm-unifi-guestwifi .wifi-standard-row {
+.mmm-unifi-guestwifi .wifi-standard-row,
+.mmm-unifi-guestwifi .wifi-bands-row {
   display: flex;
   gap: 10px;
   align-items: center;

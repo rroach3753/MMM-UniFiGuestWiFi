@@ -224,6 +224,51 @@ test("renders WiFi standard and encryption without a separator vertically and on
   }
 });
 
+test("renders reported WiFi bands in both layouts and clears them when unavailable", () => {
+  const originalDocument = global.document;
+  global.document = {
+    createElement() {
+      return {
+        children: [],
+        textContent: "",
+        appendChild(child) { this.children.push(child); }
+      };
+    }
+  };
+  function findByClass(element, className) {
+    if (element.className === className) return element;
+    for (const child of element.children) {
+      const match = findByClass(child, className);
+      if (match) return match;
+    }
+    return null;
+  }
+
+  try {
+    for (const layoutVertical of [true, false]) {
+      const moduleInstance = createModule({ layoutVertical, showWiFiStandard: false, showSecurityType: false });
+      moduleInstance.updateDom = () => {};
+      moduleInstance.socketNotificationReceived("UNIFI_GUESTWIFI_DATA", {
+        instanceId: "module_1",
+        ssid: "Guest",
+        wifiBands: ["2.4 GHz", "5 GHz", "6 GHz"]
+      });
+      const row = findByClass(moduleInstance.getDom(), "security-meta-item wifi-bands-row");
+      assert.equal(row.children[0].textContent, "WiFi Bands:");
+      assert.equal(row.children[1].textContent, "2.4 GHz, 5 GHz, 6 GHz");
+
+      moduleInstance.socketNotificationReceived("UNIFI_GUESTWIFI_DATA", {
+        instanceId: "module_1", ssid: "Guest"
+      });
+      assert.equal(findByClass(moduleInstance.getDom(), "security-meta-item wifi-bands-row"), null);
+      moduleInstance.stop();
+    }
+  } finally {
+    if (originalDocument === undefined) delete global.document;
+    else global.document = originalDocument;
+  }
+});
+
 test("uses the network name as the header and preserves custom title when SSID display is disabled", () => {
   const originalDocument = global.document;
   global.document = {

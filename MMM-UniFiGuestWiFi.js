@@ -36,6 +36,7 @@ Module.register("MMM-UniFiGuestWiFi", {
       password: null,
       securityType: null,
       wifiStandard: null,
+      wifiBands: null,
       isHidden: false,
       qrString: null,
       qrImageDataUrl: null,
@@ -127,6 +128,7 @@ Module.register("MMM-UniFiGuestWiFi", {
         password: data.password || null,
         securityType: data.securityType || "WPA",
         wifiStandard: data.wifiStandard || null,
+        wifiBands: Array.isArray(data.wifiBands) ? data.wifiBands : null,
         isHidden: data.isHidden || false,
         qrString: data.qrString || null,
         qrImageDataUrl: data.qrImageDataUrl || null,
@@ -212,8 +214,12 @@ Module.register("MMM-UniFiGuestWiFi", {
     var wifiStandardEl;
     var wifiStandardBadge;
     var wifiStandardLabel;
+    var wifiBandsEl;
+    var wifiBandsBadge;
+    var wifiBandsLabel;
 
-    if (!this.config.showSecurityType && !(this.config.showWiFiStandard && this.dataState.wifiStandard)) {
+    if (!this.config.showSecurityType && !(this.config.showWiFiStandard && this.dataState.wifiStandard) &&
+        !(this.dataState.wifiBands && this.dataState.wifiBands.length)) {
       return;
     }
 
@@ -250,6 +256,22 @@ Module.register("MMM-UniFiGuestWiFi", {
       securityEl.appendChild(securityLabel);
       securityEl.appendChild(securityBadge);
       securityMetaRow.appendChild(securityEl);
+    }
+
+    if (this.dataState.wifiBands && this.dataState.wifiBands.length) {
+      wifiBandsEl = document.createElement("div");
+      wifiBandsLabel = document.createElement("span");
+      wifiBandsBadge = document.createElement("span");
+
+      wifiBandsEl.className = "security-meta-item wifi-bands-row";
+      wifiBandsLabel.className = "security-meta-label";
+      wifiBandsLabel.textContent = "WiFi Bands:";
+      wifiBandsBadge.className = "wifi-standard-badge";
+      wifiBandsBadge.textContent = this.dataState.wifiBands.join(", ");
+
+      wifiBandsEl.appendChild(wifiBandsLabel);
+      wifiBandsEl.appendChild(wifiBandsBadge);
+      securityMetaRow.appendChild(wifiBandsEl);
     }
 
     container.appendChild(securityMetaRow);

@@ -14,6 +14,8 @@ code, and available voucher codes.
   networks
 - **WiFi Standard Badge**: Displays WiFi generation badge (WiFi 4/5/6/6E/7)
   when detectable
+- **WiFi Bands**: Displays bands configured for the discovered guest SSID when
+  the controller reports them
 - **Enhanced WiFi Detection Mode**: Optional AP-capability-based detection to
   improve WiFi 7 classification
 - **Backend QR Generation**: Server-side QR image generation for reliable
@@ -167,6 +169,10 @@ In horizontal layout, network details and the voucher code or (when no voucher i
 available) permitted portal password appear together on the left, beside the QR
 code. In vertical layout, the voucher section remains below the content and the
 portal password fallback appears beneath the QR code.
+
+WiFi bands reflect the selected SSID's controller configuration, not a live
+check of individual access points. The bands row is omitted in config mode or
+when the controller does not report recognizable band settings.
 
 ### Voucher Options
 

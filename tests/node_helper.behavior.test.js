@@ -312,6 +312,33 @@ test("socket configurations retain at most sixteen polls and coalesce duplicate 
   }
 });
 
+test("guest WiFi bands come from the selected SSID's configured bands", async () => {
+  const originalFetch = helper.fetchHotspotOrGuestNetworks;
+  const originalStandard = helper.mapWiFiStandard;
+  let network;
+  helper.fetchHotspotOrGuestNetworks = async () => [network];
+  helper.mapWiFiStandard = async () => "WiFi 7";
+  try {
+    for (const [settings, expected] of [
+      [{ wlan_bands: ["6g", "2G", "5g", "5g"], wlan_band: "both" }, ["2.4 GHz", "5 GHz", "6 GHz"]],
+      [{ wlan_bands: ["6g"], wlan_band: "both" }, ["6 GHz"]],
+      [{ wlan_band: "both" }, ["2.4 GHz", "5 GHz"]],
+      [{ wlan_band: "5g" }, ["5 GHz"]],
+      [{ wlan_bands: [], wlan_band: "both" }, null],
+      [{ wlan_bands: ["5g", "unknown"] }, null],
+      [{}, null]
+    ]) {
+      network = { name: "Guest", ...settings };
+      const wifi = await helper.getAPIBasedWiFi({});
+      assert.deepEqual(wifi.wifiBands, expected);
+    }
+    assert.equal(helper.getConfigBasedWiFi({ ssid: "Guest", securityType: "OPEN" }).wifiBands, null);
+  } finally {
+    helper.fetchHotspotOrGuestNetworks = originalFetch;
+    helper.mapWiFiStandard = originalStandard;
+  }
+});
+
 test("guest passwords use automatic controller discovery without a fixed SSID in API and auto modes", async () => {
   const names = ["UNIFI_GUEST_WIFI_AUTH_MODE", "UNIFI_GUEST_WIFI_URL",
     "UNIFI_GUEST_WIFI_ALLOW_WIFI_PASSWORD"];

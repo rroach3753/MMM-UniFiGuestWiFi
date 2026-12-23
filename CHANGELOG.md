@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-22
+
+### Added
+
+- Display the guest SSID's configured WiFi bands when the controller reports
+  recognizable band settings.
+- Add opt-in `oweQRCompatibility` for scanners that reject OWE QR metadata.
+  Joining an OWE-only network using this option is not guaranteed.
+- Add a configuration schema for renderer options.
+
+### Changed
+
+- Refine network headers, badge alignment, and voucher formatting.
+- Reuse controller sessions and AP inventory to reduce controller requests.
+
 ## [2.1.0] - 2026-10-20
 
 ### Changed
