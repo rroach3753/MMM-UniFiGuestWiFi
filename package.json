@@ -30,8 +30,8 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
-    "globals": "^17.15.0",
-    "markdownlint-cli2": "^0.24.2"
+    "globals": "^17.15.1",
+    "markdownlint-cli2": "^0.25.0"
   },
   "overrides": {
     "acorn": "8.19.2",
